@@ -4,7 +4,9 @@ add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/W4;/WX;/permissive-;/utf-8;/DUNI
 
 # HLSL is compiled at build time into headers; the runtime needs no compiler.
 find_program(ATRIUM_FXC fxc
-    HINTS "$ENV{WindowsSdkVerBinPath}/x64"
+    HINTS "$ENV{WindowsSdkVerBinPath}/arm64"
+          "$ENV{WindowsSdkVerBinPath}/x64"
+          "C:/Program Files (x86)/Windows Kits/10/bin/${CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION}/arm64"
           "C:/Program Files (x86)/Windows Kits/10/bin/${CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION}/x64"
     REQUIRED)
 
@@ -207,7 +209,17 @@ target_link_libraries(atrium_core_lib PUBLIC
     dwmapi version propsys shlwapi xmllite oleaut32 uuid imm32 powrprof wlanapi windowscodecs winhttp setupapi taskschd
     iphlpapi pdh advapi32 comctl32 icu wbemuuid secur32 winsqlite3 bcrypt dxva2 wtsapi32)
 
-add_executable(atrium_core WIN32 main.cpp app_launch.cpp app_runtime.cpp app_bars.cpp app_menubar.cpp app_handlers.cpp core.rc core.manifest)
+if(CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^(ARM64|arm64)$" OR CMAKE_VS_PLATFORM_NAME STREQUAL "ARM64" OR CMAKE_SYSTEM_PROCESSOR MATCHES "^(ARM64|arm64|aarch64)$")
+    set(_atrium_manifest_arch "arm64")
+else()
+    set(_atrium_manifest_arch "amd64")
+endif()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/core.manifest")
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/core.manifest" _atrium_core_manifest)
+string(REPLACE "processorArchitecture=\"amd64\"" "processorArchitecture=\"${_atrium_manifest_arch}\"" _atrium_core_manifest "${_atrium_core_manifest}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/core.manifest" "${_atrium_core_manifest}")
+
+add_executable(atrium_core WIN32 main.cpp app_launch.cpp app_runtime.cpp app_bars.cpp app_menubar.cpp app_handlers.cpp core.rc "${CMAKE_CURRENT_BINARY_DIR}/core.manifest")
 # build/win-x64/<Config>/Atrium.exe
 set_target_properties(atrium_core PROPERTIES OUTPUT_NAME "Atrium" RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 # The interface face (D40) next to the exe, as in the package.

@@ -44,6 +44,10 @@ struct CrashDumpOutcome {
     wchar_t dumpPath[kMaxPathChars]{};
 };
 
+#ifdef _MSC_VER
+#pragma warning(push)
+#pragma warning(disable : 4324) // Win32 CONTEXT carries 16-byte alignment on ARM64
+#endif
 struct ExceptionSnapshot {
     bool hasRecord = false;
     bool hasContext = false;
@@ -72,6 +76,9 @@ struct StandaloneDumpState {
     wchar_t dumpPath[kMaxPathChars]{};
     CrashDumpOutcome outcome{};
 };
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
 
 // Static buffers avoid heap allocation inside the crash path and keep worker-thread state valid across timeouts.
 std::mutex g_lifecycleMutex;

@@ -342,8 +342,11 @@ static class Stub {
     if (!$zipToExtract) {
         $cmakeText = Get-Content -LiteralPath (Join-Path $project 'native\CMakeLists.txt') -Raw
         if ($cmakeText -match 'VERSION\s+(\d+\.\d+\.\d+)') {
-            $distZip = Join-Path $project ("dist\Atrium-{0}-win-x64.zip" -f $Matches[1])
-            if (Test-Path -LiteralPath $distZip -PathType Leaf) {
+            $zipPattern = "Atrium-{0}-win-*.zip" -f $Matches[1]
+            $distZip = @(Get-ChildItem -LiteralPath (Join-Path $project 'dist') -Filter $zipPattern `
+                -ErrorAction SilentlyContinue | Select-Object -First 1)
+            $distZip = if ($distZip.Count -gt 0) { $distZip[0].FullName } else { '' }
+            if ($distZip -and (Test-Path -LiteralPath $distZip -PathType Leaf)) {
                 $za = [IO.Compression.ZipFile]::OpenRead($distZip)
                 try {
                     if ($za.Entries | Where-Object { $_.FullName -match '(^|/)package-manifest\.json$' } | Select-Object -First 1) {

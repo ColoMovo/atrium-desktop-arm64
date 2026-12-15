@@ -13,7 +13,7 @@ param(
 $ErrorActionPreference = 'Stop'
 if ($UiaTimeoutMs -lt 100) { throw "UiaTimeoutMs must be >= 100 (got $UiaTimeoutMs)." }
 if (!$ZipPath) {
-    $candidates = @(Get-ChildItem -LiteralPath (Join-Path $Root 'dist') -Filter 'Atrium-*-win-x64.zip' -ErrorAction SilentlyContinue)
+    $candidates = @(Get-ChildItem -LiteralPath (Join-Path $Root 'dist') -Filter 'Atrium-*-win-*.zip' -ErrorAction SilentlyContinue)
     if ($candidates.Count -ne 1) { throw "Expected 1 package zip in dist/, found $($candidates.Count)." }
     $ZipPath = $candidates[0].FullName
 }

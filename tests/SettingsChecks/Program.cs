@@ -748,7 +748,7 @@ static JsonElement ReleaseJson(string tag, string? assetName = null, string? dig
     var obj = new JsonObject { ["tag_name"] = tag, ["html_url"] = "https://example.com/rel", ["assets"] = assets };
     return JsonDocument.Parse(obj.ToJsonString()).RootElement;
 }
-var relOk = ReleaseInfo.FromJson(ReleaseJson("v2.7.0", "Atrium-2.7.0-win-x64.zip", "sha256:abc"));
+var relOk = ReleaseInfo.FromJson(ReleaseJson("v2.7.0", $"Atrium-2.7.0-{ReleaseInfo.RuntimeArchSuffix}.zip", "sha256:abc"));
 Require(relOk.Version == new Version(2, 7, 0, 0) && relOk.Download != null && relOk.Digest == "sha256:abc",
     "ReleaseInfo.FromJson must parse v2.7.0, matching zip asset, and digest.");
 Require(ReleaseInfo.FromJson(ReleaseJson("v2.7.0+build")).Version == new Version(2, 7, 0, 0) &&
@@ -1980,7 +1980,7 @@ Console.WriteLine("Hardening regression checks passed.");
 
 internal partial class Program
 {
-    private static readonly string[] BuildConfigs = ["win-x64", "tests", "development", "tidy"];
+    private static readonly string[] BuildConfigs = ["win-x64", "win-arm64", "tests", "development", "tidy"];
     private static readonly string[] TintSamples = ["#000000", "#abcdef", "#123456", "# 12345", "#GGGGGG", "123456"];
     private static readonly string[] LangSamples = ["auto", "zh", "zh-Hans", "en", "fr-CA", "-en", "en--US", "bad tag", "中文"];
     [GeneratedRegex(@"^\|\s*`(\w+)`\s*\|", RegexOptions.Multiline)]

@@ -133,7 +133,11 @@ void DownloadRelease(const json::JsonObject& release, const Version& current, co
         return;
     std::wstring number = tag.substr(tag[0] == L'v' || tag[0] == L'V' ? 1 : 0);
     number = number.substr(0, number.find(L'+'));
+#if defined(_M_ARM64)
+    std::wstring assetName = L"Atrium-" + number + L"-win-arm64.zip";
+#else
     std::wstring assetName = L"Atrium-" + number + L"-win-x64.zip";
+#endif
     for (const auto& value : release.GetNamedArray(L"assets")) {
         auto asset = value.GetObject();
         if (asset.GetNamedString(L"name") != assetName)

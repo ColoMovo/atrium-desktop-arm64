@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 
 namespace Atrium.Settings;
@@ -7,6 +8,9 @@ namespace Atrium.Settings;
 // The public latest-release endpoint excludes drafts and prereleases.
 internal sealed record ReleaseInfo(Version Version, string Tag, Uri Page, Uri? Download, string? Digest = null)
 {
+    internal static string RuntimeArchSuffix =>
+        RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "win-arm64" : "win-x64";
+
     internal static readonly HttpClient Http = new()
     {
         Timeout = TimeSpan.FromSeconds(15),
@@ -38,7 +42,7 @@ internal sealed record ReleaseInfo(Version Version, string Tag, Uri Page, Uri? D
         string? digest = null;
         foreach (var asset in release.GetProperty("assets").EnumerateArray())
         {
-            if (asset.GetProperty("name").GetString() == $"Atrium-{number}-win-x64.zip")
+            if (asset.GetProperty("name").GetString() == $"Atrium-{number}-{RuntimeArchSuffix}.zip")
             {
                 download = new Uri(asset.GetProperty("browser_download_url").GetString()!);
                 digest = asset.TryGetProperty("digest", out var hash) ? hash.GetString() : null;
